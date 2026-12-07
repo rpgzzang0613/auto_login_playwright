@@ -20,7 +20,7 @@ def go_sofrano(page: Page, id: str, pw: str) -> dict:
     try:
         # 1. 페이지 진입 시 뜨는 초기 alert 한 번만 자동 수락하는 이벤트 리스너 등록
         page.once("dialog", lambda d: d.accept())
-        
+
         # 2. 출석체크 페이지 접속
         page.goto("https://sofrano.com/attend/stamp.html")
         page.wait_for_load_state("domcontentloaded")
@@ -33,7 +33,11 @@ def go_sofrano(page: Page, id: str, pw: str) -> dict:
         page.locator("#member_passwd").fill(pw)
 
         with page.expect_navigation(wait_until="load", timeout=15000):
-            page.locator("a.loginBtn").click()
+            page.locator('.xans-member-login a.btnSubmit').click()
+
+        # 쇼핑패스포트 로그인은 메인 페이지로 이동할 수 있어 출석 페이지에 다시 진입
+        page.goto("https://sofrano.com/attend/stamp.html")
+        page.wait_for_load_state("domcontentloaded")
 
         msg_for_return += "소프라노몰 로그인 완료\n"
         print("소프라노몰 로그인 완료", flush=True)
